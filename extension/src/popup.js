@@ -15,6 +15,7 @@ const elements = {
   acceptConsent: document.querySelector("#accept-consent"),
   app: document.querySelector("#app"),
   channelAvatar: document.querySelector("#channel-avatar"),
+  channelAvatarSlot: document.querySelector("#channel-avatar-slot"),
   channelSubscriberCount: document.querySelector("#channel-subscriber-count"),
   channelSubscriberCountValue: document.querySelector("#channel-subscriber-count-value"),
   channelTitle: document.querySelector("#channel-title"),
@@ -52,6 +53,7 @@ const elements = {
   videoMetaStats: document.querySelector("#video-meta-stats"),
   videoPublished: document.querySelector("#video-published"),
   videoThumbnail: document.querySelector("#video-thumbnail"),
+  videoThumbnailSlot: document.querySelector("#video-thumbnail-slot"),
   videoTitle: document.querySelector("#video-title"),
   videoViewCount: document.querySelector("#video-view-count"),
   videoViewCountValue: document.querySelector("#video-view-count-value"),
@@ -141,7 +143,7 @@ function showLabeledCount(element, valueElement, value, singular, plural) {
 }
 
 function clearChannelCardExtras() {
-  elements.channelAvatar.hidden = true;
+  elements.channelAvatarSlot.hidden = true;
   elements.channelAvatar.removeAttribute("src");
   elements.channelSubscriberCount.hidden = true;
   elements.channelSubscriberCountValue.textContent = "";
@@ -152,7 +154,7 @@ function clearChannelCardExtras() {
 }
 
 function clearVideoCardExtras() {
-  elements.videoThumbnail.hidden = true;
+  elements.videoThumbnailSlot.hidden = true;
   elements.videoThumbnail.removeAttribute("src");
   elements.videoPublished.hidden = true;
   elements.videoPublished.textContent = "";
@@ -175,7 +177,16 @@ function showVideoSkeleton() {
   elements.channelTitle.textContent = "";
   clearChannelCardExtras();
   clearVideoCardExtras();
-  elements.videoMetaStats.hidden = false;
+
+  // Reserve the same media + meta rows the loaded card will use so height does not jump.
+  if (isChannelScoped()) {
+    elements.channelAvatarSlot.hidden = false;
+    elements.videoMetaStats.hidden = true;
+  } else {
+    elements.videoThumbnailSlot.hidden = false;
+    elements.videoMetaStats.hidden = false;
+  }
+
   elements.videoMetadata.classList.add("is-skeleton");
   elements.pageContext.hidden = true;
   elements.videoMetadata.hidden = false;
@@ -198,7 +209,7 @@ function showPageMetadata() {
     if (state.metadata.thumbnailUrl) {
       elements.channelAvatar.src = state.metadata.thumbnailUrl;
       elements.channelAvatar.referrerPolicy = "no-referrer";
-      elements.channelAvatar.hidden = false;
+      elements.channelAvatarSlot.hidden = false;
     }
 
     showLabeledCount(
@@ -224,7 +235,7 @@ function showPageMetadata() {
     if (state.metadata.thumbnailUrl) {
       elements.videoThumbnail.src = state.metadata.thumbnailUrl;
       elements.videoThumbnail.referrerPolicy = "no-referrer";
-      elements.videoThumbnail.hidden = false;
+      elements.videoThumbnailSlot.hidden = false;
     }
 
     if (state.metadata.publishedAt) {

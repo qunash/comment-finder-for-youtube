@@ -601,22 +601,36 @@ a {
   box-shadow: var(--shadow-sm);
 }
 
-.channel-avatar {
+.channel-avatar,
+.video-thumbnail {
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
+  overflow: hidden;
   background: var(--surface-2);
 }
 
+.channel-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
 .video-thumbnail {
-  flex-shrink: 0;
   width: 72px;
   height: 40px;
   border-radius: 6px;
+}
+
+.channel-avatar img,
+.video-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  background: var(--surface-2);
+}
+
+.channel-avatar img:not([src]),
+.video-thumbnail img:not([src]) {
+  display: none;
 }
 
 .video-metadata-body {
@@ -632,6 +646,7 @@ a {
   font-size: 14px;
   font-weight: 600;
   line-height: 1.35;
+  min-height: calc(1.35em * 2);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -679,9 +694,9 @@ a {
 
 .video-metadata.is-skeleton .video-title,
 .video-metadata.is-skeleton .video-meta {
-  height: 13px;
   border-radius: 4px;
   -webkit-line-clamp: unset;
+  color: transparent;
   background: linear-gradient(
     90deg,
     var(--surface-2) 0%,
@@ -692,18 +707,13 @@ a {
   animation: cf-shimmer 1.4s ease-in-out infinite;
 }
 
-.video-metadata.is-skeleton .channel-avatar,
-.video-metadata.is-skeleton .video-thumbnail {
-  background: var(--surface-2);
-}
-
 .video-metadata.is-skeleton .video-title {
   width: 85%;
 }
 
 .video-metadata.is-skeleton .video-meta {
   width: 45%;
-  margin-top: 4px;
+  height: 1.35em;
 }
 
 @keyframes cf-shimmer {
@@ -1286,7 +1296,7 @@ a:focus-visible,
     animation-duration: 1.5s;
   }
   .video-metadata.is-skeleton .video-title,
-  .video-metadata.is-skeleton .channel-title {
+  .video-metadata.is-skeleton .video-meta {
     animation: none;
   }
   .empty-state {
