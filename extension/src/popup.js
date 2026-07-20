@@ -560,7 +560,6 @@ function applyPageState(page) {
   state.metadata = page.metadata;
   state.nextPageToken = page.nextPageToken;
   state.videoTitles = page.videoTitles && typeof page.videoTitles === "object" ? page.videoTitles : {};
-  elements.keyword.value = page.keyword;
 
   if (state.metadata) {
     showPageMetadata();
@@ -597,6 +596,7 @@ async function restorePageState(target, generation) {
     return false;
   }
 
+  elements.keyword.value = page.keyword;
   applyPageState(page);
   return true;
 }
