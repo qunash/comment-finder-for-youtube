@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Comment Finder for YouTube – Search Video & Channel Comments (YCS, YCF)",
-  "version": "0.1.1",
+  "version": "0.1.4",
   "minimum_chrome_version": "142",
   "description": "Search YouTube comments by keyword on any video, Short or entire channel. Fast, free, no login.",
   "icons": {
