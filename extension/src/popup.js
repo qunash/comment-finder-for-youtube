@@ -2,8 +2,12 @@ import { isPageState, pageStorageKey, pageTargetKey } from "./page-state.js";
 import {
   classifyPageTarget,
   relativeTimeFrom,
+  storeReviewUrl,
   timestampMatches,
 } from "./shared.js";
+
+// Build-time constant ("chrome" | "edge" | "firefox") injected by scripts/build.mjs.
+const BROWSER = __BROWSER__;
 
 const CONSENT_STORAGE_KEY = "privacyConsentVersion";
 const PRIVACY_POLICY_VERSION = "2026-07-15";
@@ -650,13 +654,15 @@ async function showSearchCount() {
     elements.emptyStateSearchCountTrail.textContent = "";
   }
 
+  const reviewUrl = storeReviewUrl(BROWSER, chrome.runtime.id);
   const shouldShowReviewPrompt =
+    reviewUrl !== null &&
     Number.isSafeInteger(count) &&
     count >= REVIEW_PROMPT_SEARCH_THRESHOLD &&
     stored[REVIEW_PROMPT_CLICKED_STORAGE_KEY] !== true;
   elements.emptyStateReviewPrompt.hidden = !shouldShowReviewPrompt;
   if (shouldShowReviewPrompt) {
-    elements.emptyStateReviewButton.href = `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews`;
+    elements.emptyStateReviewButton.href = reviewUrl;
   }
 }
 
@@ -940,6 +946,18 @@ elements.emptyStateReviewButton.addEventListener("click", () => {
   void chrome.storage.local.set({ [REVIEW_PROMPT_CLICKED_STORAGE_KEY]: true });
 });
 
+// Firefox has no sidePanel API; its sidebar must open synchronously in the click.
+function openFirefoxSidebarFromPopup() {
+  if (isSidePanel || !elements.openSidePanel) {
+    return;
+  }
+
+  (globalThis.browser ?? chrome).sidebarAction.open().then(
+    () => window.close(),
+    (error) => setStatus(error instanceof Error ? error.message : "Could not open the sidebar.", "error"),
+  );
+}
+
 function openSidePanelFromPopup() {
   if (isSidePanel || !elements.openSidePanel) {
     return;
@@ -974,7 +992,10 @@ function openSidePanelFromPopup() {
 }
 
 if (elements.openSidePanel && !isSidePanel) {
-  elements.openSidePanel.addEventListener("click", openSidePanelFromPopup);
+  elements.openSidePanel.addEventListener(
+    "click",
+    BROWSER === "firefox" ? openFirefoxSidebarFromPopup : openSidePanelFromPopup,
+  );
 }
 
 setupStickyChrome();

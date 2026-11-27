@@ -5,3 +5,6 @@ dist/
 .wrangler/
 .dev.vars*
 !.dev.vars.example
+dist-edge/
+dist-firefox/
+release/

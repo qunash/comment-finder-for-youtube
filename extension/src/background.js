@@ -9,6 +9,13 @@ const ACTIVE_ICONS = {
   128: "assets/icon-active-128.png",
 };
 
+const INACTIVE_ICONS = {
+  16: "assets/icon-inactive-16.png",
+  32: "assets/icon-inactive-32.png",
+  48: "assets/icon-inactive-48.png",
+  128: "assets/icon-inactive-128.png",
+};
+
 const OPEN_SIDE_PANEL_COMMAND = "open-side-panel";
 const SEARCH_COUNT_STORAGE_KEY = "searchCount";
 const SUPPORTED_YOUTUBE_URL_PATTERN = "^https://(www\\.|m\\.)?youtube\\.com/(watch|shorts/|channel/|@)";
@@ -291,34 +298,51 @@ async function registerIconRules() {
   });
 }
 
-chrome.runtime.onInstalled.addListener(async () => {
-  await registerIconRules();
-});
+const supportedYouTubeUrl = new RegExp(SUPPORTED_YOUTUBE_URL_PATTERN);
 
-chrome.sidePanel.onOpened.addListener(({ windowId }) => {
-  sidePanelWindowIds.add(windowId);
-});
+// __BROWSER__ is a build-time constant, so each bundle drops the other branch.
+if (__BROWSER__ !== "firefox") {
+  chrome.runtime.onInstalled.addListener(async () => {
+    await registerIconRules();
+  });
+} else {
+  // Firefox has no declarativeContent: swap the per-tab icon when a YouTube URL
+  // (readable through host_permissions) loads, and reset it when it leaves.
+  chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+    if (!changeInfo.url && changeInfo.status !== "complete") {
+      return;
+    }
+    const isSupported = typeof tab.url === "string" && supportedYouTubeUrl.test(tab.url);
+    chrome.action.setIcon({ tabId, path: isSupported ? ACTIVE_ICONS : INACTIVE_ICONS }).catch(() => {});
+  });
+}
 
-chrome.sidePanel.onClosed.addListener(({ windowId }) => {
-  sidePanelWindowIds.delete(windowId);
-});
+if (__BROWSER__ !== "firefox") {
+  chrome.sidePanel.onOpened.addListener(({ windowId }) => {
+    sidePanelWindowIds.add(windowId);
+  });
 
-chrome.commands.onCommand.addListener((command, tab) => {
-  if (command !== OPEN_SIDE_PANEL_COMMAND || typeof tab?.windowId !== "number") {
-    return;
-  }
+  chrome.sidePanel.onClosed.addListener(({ windowId }) => {
+    sidePanelWindowIds.delete(windowId);
+  });
 
-  if (sidePanelWindowIds.has(tab.windowId)) {
-    chrome.sidePanel.close({ windowId: tab.windowId }).catch((error) => {
-      console.error("Could not close Comment Finder's side panel.", error);
-    });
-  } else {
-    // This must run synchronously in the command handler to retain its user gesture.
-    chrome.sidePanel.open({ windowId: tab.windowId }).catch((error) => {
-      console.error("Could not open Comment Finder's side panel.", error);
-    });
-  }
-});
+  chrome.commands.onCommand.addListener((command, tab) => {
+    if (command !== OPEN_SIDE_PANEL_COMMAND || typeof tab?.windowId !== "number") {
+      return;
+    }
+
+    if (sidePanelWindowIds.has(tab.windowId)) {
+      chrome.sidePanel.close({ windowId: tab.windowId }).catch((error) => {
+        console.error("Could not close Comment Finder's side panel.", error);
+      });
+    } else {
+      // This must run synchronously in the command handler to retain its user gesture.
+      chrome.sidePanel.open({ windowId: tab.windowId }).catch((error) => {
+        console.error("Could not open Comment Finder's side panel.", error);
+      });
+    }
+  });
+}
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "prefetch-page-metadata") {

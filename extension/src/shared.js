@@ -343,3 +343,19 @@ export function apiErrorMessage(error) {
 
   return "Unable to search comments right now. Please try again.";
 }
+
+export const FIREFOX_ADDON_SLUG = "comment-finder-for-youtube";
+
+/** Store review page for the browser this build targets, or null when unknown. */
+export function storeReviewUrl(browser, extensionId) {
+  if (browser === "firefox") {
+    return `https://addons.mozilla.org/firefox/addon/${FIREFOX_ADDON_SLUG}/reviews/`;
+  }
+  if (typeof extensionId !== "string" || !/^[a-p]{32}$/.test(extensionId)) {
+    return null;
+  }
+  if (browser === "edge") {
+    return `https://microsoftedge.microsoft.com/addons/detail/${extensionId}`;
+  }
+  return `https://chromewebstore.google.com/detail/${extensionId}/reviews`;
+}

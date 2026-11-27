@@ -1,8 +1,13 @@
 import { mkdir, readFile, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { TARGETS, manifestForTarget, outputDirectoryName } from "./manifest-targets.mjs";
 
 const extensionDirectory = new URL("../", import.meta.url);
-const outputDirectory = new URL("../dist/", import.meta.url);
+const target = (process.env.EXTENSION_TARGET ?? "chrome").toLowerCase();
+if (!TARGETS.includes(target)) {
+  throw new Error(`Set EXTENSION_TARGET to one of: ${TARGETS.join(", ")}.`);
+}
+const outputDirectory = new URL(`../${outputDirectoryName(target)}/`, import.meta.url);
 const apiBaseUrl = process.env.EXTENSION_API_BASE_URL;
 
 if (!apiBaseUrl) {
@@ -30,13 +35,11 @@ const outputPath = fileURLToPath(outputDirectory);
 await rm(outputPath, { recursive: true, force: true });
 await mkdir(outputPath, { recursive: true });
 
-const manifestTemplate = JSON.parse(await readFile(new URL("manifest.template.json", extensionDirectory), "utf8"));
-manifestTemplate.host_permissions = (manifestTemplate.host_permissions ?? []).map((permission) =>
-  permission === "__API_ORIGIN__/*" ? hostPermission : permission,
+const manifestTemplate = manifestForTarget(
+  JSON.parse(await readFile(new URL("manifest.template.json", extensionDirectory), "utf8")),
+  target,
+  hostPermission,
 );
-if (!manifestTemplate.host_permissions.includes(hostPermission)) {
-  throw new Error("manifest.template.json must list __API_ORIGIN__/* in host_permissions.");
-}
 
 const bundle = await Bun.build({
   entrypoints: [
@@ -49,6 +52,7 @@ const bundle = await Bun.build({
   minify: true,
   define: {
     __API_ORIGIN__: JSON.stringify(apiOrigin),
+    __BROWSER__: JSON.stringify(target),
   },
 });
 
@@ -95,4 +99,4 @@ await Promise.all([
   ),
 ]);
 
-console.log(`Built extension for ${apiOrigin}`);
+console.log(`Built ${target} extension for ${apiOrigin} into ${outputPath}`);

@@ -45,3 +45,34 @@ test("includes the required privacy links and never uses HTML comment rendering"
   expect(popupSource).not.toContain("innerHTML");
   expect(popupSource).toContain("chrome.storage.session");
 });
+
+test("derives Edge and Firefox manifests from the shared template", async () => {
+  const { manifestForTarget, GECKO_ID } = await import("../scripts/manifest-targets.mjs");
+  const host = "https://comment-finder.incredible.tools/*";
+
+  const chrome = manifestForTarget(manifest, "chrome", host);
+  expect(chrome.name.length).toBeLessThanOrEqual(75);
+  expect(chrome.host_permissions[0]).toBe(host);
+  expect(chrome.side_panel).toEqual({ default_path: "sidepanel.html" });
+
+  const edge = manifestForTarget(manifest, "edge", host);
+  expect(edge.name.length).toBeLessThanOrEqual(45);
+  expect(edge.background).toEqual(manifest.background);
+
+  const firefox = manifestForTarget(manifest, "firefox", host);
+  expect(firefox.name.length).toBeLessThanOrEqual(45);
+  expect(firefox.side_panel).toBeUndefined();
+  expect(firefox.minimum_chrome_version).toBeUndefined();
+  expect(firefox.permissions).not.toContain("sidePanel");
+  expect(firefox.permissions).not.toContain("declarativeContent");
+  expect(firefox.background).toEqual({ scripts: ["background.js"], type: "module" });
+  expect(firefox.sidebar_action.default_panel).toBe("sidepanel.html");
+  expect(firefox.commands["open-side-panel"]).toBeUndefined();
+  expect(firefox.commands._execute_sidebar_action.suggested_key.default).toBe("Alt+Shift+C");
+  expect(firefox.browser_specific_settings.gecko.id).toBe(GECKO_ID);
+  expect(firefox.browser_specific_settings.gecko.data_collection_permissions.required.length).toBeGreaterThan(0);
+
+  // The template itself is never mutated.
+  expect(manifest.side_panel).toEqual({ default_path: "sidepanel.html" });
+  expect(() => manifestForTarget(manifest, "safari", host)).toThrow();
+});

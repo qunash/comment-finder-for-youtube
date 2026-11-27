@@ -415,3 +415,12 @@ test("extracts video and channel metadata and maps expected API errors", () => {
   expect(apiErrorMessage({ body: { error: { errors: [{ reason: "channelNotFound" }] } }, status: 404 })).toContain("not available");
   expect(apiErrorMessage({ status: 429 })).toContain("quota");
 });
+
+test("links the review prompt to the store the build ships in", async () => {
+  const { storeReviewUrl } = await import("../src/shared.js");
+  const id = "ecidemeccmgcmgaadfdaoajoalnbpgkl";
+  expect(storeReviewUrl("chrome", id)).toBe(`https://chromewebstore.google.com/detail/${id}/reviews`);
+  expect(storeReviewUrl("edge", id)).toBe(`https://microsoftedge.microsoft.com/addons/detail/${id}`);
+  expect(storeReviewUrl("firefox", "comment-finder@incredible.tools")).toContain("addons.mozilla.org");
+  expect(storeReviewUrl("chrome", "not-an-id")).toBeNull();
+});

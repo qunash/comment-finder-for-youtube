@@ -55,5 +55,17 @@ cp proxy/.dev.vars.example proxy/.dev.vars
 bun run dev:proxy
 ```
 
+### Edge and Firefox builds
+
+```bash
+# Chrome (default) → extension/dist, Edge → extension/dist-edge, Firefox → extension/dist-firefox
+EXTENSION_TARGET=edge    EXTENSION_API_BASE_URL=https://comment-finder.incredible.tools bun run build:extension
+EXTENSION_TARGET=firefox EXTENSION_API_BASE_URL=https://comment-finder.incredible.tools bun run build:extension
+```
+
+- Edge uses the Chromium build with a shorter name; add its `chrome-extension://<edge id>` to `ALLOWED_EXTENSION_ORIGIN`.
+- Firefox swaps the side panel for `sidebar_action`, uses background scripts, and sets the gecko id `comment-finder@incredible.tools`. The extension sends that id as `X-Extension-Id`, so add `chrome-extension://comment-finder@incredible.tools` to `ALLOWED_EXTENSION_ORIGIN`.
+- AMO asks for source code because the bundle is minified: upload the source zip and point reviewers to this section (Bun 1.1+, `bun install`, then the Firefox command above).
+
 <h1></h1>
 <a href="https://x.com/hahahahohohe"><img src="https://shieldcn.dev/badge/Follow%20me-000?logo=x&logoColor=white" alt="Follow me on X" height="32" valign="middle"></a><a href="https://buymeacoffee.com/anzorq"><img src="https://shieldcn.dev/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy me a coffee" height="30" valign="middle"></a>
