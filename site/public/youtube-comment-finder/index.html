@@ -3,11 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Comment Finder — incredible.tools</title>
+    <title>Comment Finder for YouTube — Search comments on any video or channel</title>
     <meta
       name="description"
-      content="Comment Finder is a Chrome extension that searches public YouTube comments on the video or channel you have open."
+      content="Free Chrome extension to search YouTube comments by keyword on any video, Short, or an entire channel. Uses the official YouTube API: fast, no login, open source."
     />
+    <link rel="canonical" href="https://incredible.tools/youtube-comment-finder/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Comment Finder for YouTube — search every comment on a video or channel" />
+    <meta
+      property="og:description"
+      content="YouTube has no comment search. This free extension adds it for videos, Shorts and whole channels."
+    />
+    <meta property="og:url" content="https://incredible.tools/youtube-comment-finder/" />
+    <meta property="og:image" content="https://incredible.tools/youtube-comment-finder/img/side-panel-shorts.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -15,6 +25,52 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Comment Finder for YouTube",
+            "applicationCategory": "BrowserApplication",
+            "operatingSystem": "Chrome",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "url": "https://incredible.tools/youtube-comment-finder/",
+            "downloadUrl": "https://chromewebstore.google.com/detail/ecidemeccmgcmgaadfdaoajoalnbpgkl",
+            "description": "Search YouTube comments by keyword on any video, Short, or an entire channel."
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I search comments on a YouTube video?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "YouTube has no built-in comment search. Install Comment Finder, open the video, click the Comment Finder icon, and type a word. Every matching comment and reply appears with a link to it."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I search all comments on a YouTube channel?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Open the channel page (youtube.com/@handle or /channel/ID), click Comment Finder and search. It searches comment threads across the whole channel, not just one video."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is Comment Finder free and safe?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "It is free and open source. It uses the official YouTube Data API, never asks you to sign in to YouTube, injects nothing into pages, and keeps searches only in your browser session."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <main class="wrap">
@@ -28,23 +84,86 @@
       </nav>
 
       <p class="meta"><a href="/">incredible.tools</a> / Comment Finder</p>
-      <h1 class="hero-brand">Comment Finder</h1>
+      <h1 class="hero-brand">Search YouTube comments<span>.</span></h1>
       <p class="lede">
-        A Chrome extension that searches public comments on the YouTube video or
-        channel currently open in your tab. Uses the YouTube Data API through a
-        private proxy—no page scraping, no YouTube account access.
+        Comment Finder is a free browser extension that adds the comment search YouTube never built.
+        Search any video, Short, or <strong>every comment on an entire channel</strong>, and get
+        results in about a second.
       </p>
 
       <div class="actions">
-        <a class="btn btn-primary" href="/youtube-comment-finder/policy-extension/"
-          >Privacy policy</a
+        <a
+          class="btn btn-primary"
+          href="https://chromewebstore.google.com/detail/ecidemeccmgcmgaadfdaoajoalnbpgkl?utm_source=incredible.tools&amp;utm_medium=landing"
+          >Add to Chrome — free</a
+        >
+        <a class="btn" href="https://github.com/qunash/comment-finder-for-youtube">View source on GitHub</a>
+      </div>
+
+      <div class="shots">
+        <img
+          src="/youtube-comment-finder/img/side-panel-shorts.png"
+          width="1398"
+          height="800"
+          alt="Comment Finder in the Chrome side panel, listing comments that match a keyword on a YouTube Short"
+        />
+        <img
+          src="/youtube-comment-finder/img/popup.png"
+          width="507"
+          height="800"
+          alt="Comment Finder popup showing search results in light and dark themes"
+          loading="lazy"
+        />
+      </div>
+
+      <section class="doc">
+        <h2>What it does</h2>
+        <ul class="features">
+          <li><strong>Search a whole channel.</strong> Find every comment that mentions a word across all of a channel's videos.</li>
+          <li><strong>Search any video or Short.</strong> Comments and replies, 100 results per page with infinite scroll.</li>
+          <li><strong>Jump straight there.</strong> Results link to the comment; timestamps jump to that moment in the video.</li>
+          <li><strong>Popup or side panel.</strong> Keep it docked while you browse (Alt+Shift+C, or Option+Shift+C on Mac).</li>
+          <li><strong>Fast on huge videos.</strong> It asks YouTube's official API instead of scrolling through every comment, so it doesn't break when YouTube changes its layout.</li>
+          <li><strong>Private.</strong> No YouTube login, no injected scripts, minimal permissions, open source.</li>
+        </ul>
+
+        <h2>How do I search comments on a YouTube video?</h2>
+        <p>
+          YouTube has no built-in comment search, and Ctrl+F only finds comments you've already scrolled
+          to. Install Comment Finder, open the video, click the Comment Finder icon (it turns red on pages
+          it can search), and type a word. Every matching comment and reply appears with a link to it.
+        </p>
+
+        <h2>Can I search all comments on a YouTube channel?</h2>
+        <p>
+          Yes — that's what makes Comment Finder different. Open the channel page
+          (<code>youtube.com/@handle</code> or <code>/channel/…</code>), click the icon and search. It
+          looks through comment threads across the whole channel, not just one video. Useful for
+          creators looking for feedback, researchers tracing where a name appears, or finding that
+          comment you half-remember.
+        </p>
+
+        <h2>Is it free and safe?</h2>
+        <p>
+          It's free and <a href="https://github.com/qunash/comment-finder-for-youtube">open source</a>.
+          It uses the official YouTube Data API through a small proxy, never asks you to sign in to
+          YouTube, and keeps your searches only in your browser session. Read the
+          <a href="/youtube-comment-finder/policy-extension/">privacy policy</a>.
+        </p>
+      </section>
+
+      <div class="actions actions-end">
+        <a
+          class="btn btn-primary"
+          href="https://chromewebstore.google.com/detail/ecidemeccmgcmgaadfdaoajoalnbpgkl?utm_source=incredible.tools&amp;utm_medium=landing"
+          >Add to Chrome — free</a
         >
         <a class="btn" href="/youtube-comment-finder/support/">Support</a>
-        <a class="btn" href="mailto:contact@incredible.tools">Contact</a>
       </div>
 
       <nav class="footer-nav" aria-label="Footer">
         <a href="/">incredible.tools</a>
+        <a href="/youtube-comment-finder/policy-extension/">Privacy</a>
         <a href="mailto:contact@incredible.tools">contact@incredible.tools</a>
       </nav>
     </main>
