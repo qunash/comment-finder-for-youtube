@@ -70,8 +70,9 @@
 
 body {
   margin: 0;
-  min-width: 380px;
-  max-width: 440px;
+  /* Lock popup width so header hover transitions (e.g. expanding the support
+     button) and content changes never resize the popup window. */
+  width: 420px;
   /* Chrome caps popup height at 600px; cap body so <main> becomes the
      scroller instead of the viewport, keeping the scrollbar off the header. */
   max-height: 600px;
@@ -88,8 +89,6 @@ html:has(body.is-side-panel) {
 }
 
 body.is-side-panel {
-  min-width: 0;
-  max-width: none;
   width: 100%;
   height: 100%;
   max-height: none;
