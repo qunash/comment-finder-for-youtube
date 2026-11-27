@@ -1417,6 +1417,18 @@ a:focus-visible,
   border-radius: 2px;
 }
 
+.footer-icon-link {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+
+.footer-icon-link svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
 .footer-sep {
   color: var(--subtle);
   opacity: 0.55;
