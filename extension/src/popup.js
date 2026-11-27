@@ -1,7 +1,9 @@
 import { isPageState, pageStorageKey, pageTargetKey } from "./page-state.js";
 import {
+  REVIEW_PROMPT_SEARCH_INTERVAL,
   classifyPageTarget,
   relativeTimeFrom,
+  shouldShowResultsReviewCard,
   storeReviewUrl,
   timestampMatches,
 } from "./shared.js";
@@ -13,7 +15,8 @@ const CONSENT_STORAGE_KEY = "privacyConsentVersion";
 const PRIVACY_POLICY_VERSION = "2026-07-15";
 const SEARCH_COUNT_STORAGE_KEY = "searchCount";
 const REVIEW_PROMPT_CLICKED_STORAGE_KEY = "reviewPromptClicked";
-const REVIEW_PROMPT_SEARCH_THRESHOLD = 10;
+const REVIEW_CARD_DISMISSED_AT_STORAGE_KEY = "reviewCardDismissedAt";
+const REVIEW_PROMPT_SEARCH_THRESHOLD = REVIEW_PROMPT_SEARCH_INTERVAL;
 
 const elements = {
   acceptConsent: document.querySelector("#accept-consent"),
@@ -44,6 +47,9 @@ const elements = {
   popupShell: document.querySelector(".popup-shell"),
   privacyGate: document.querySelector("#privacy-gate"),
   resultList: document.querySelector("#result-list"),
+  resultsReviewCard: document.querySelector("#results-review-card"),
+  resultsReviewDismiss: document.querySelector("#results-review-dismiss"),
+  resultsReviewLink: document.querySelector("#results-review-link"),
   resultsSection: document.querySelector("#results-section"),
   searchButton: document.querySelector("#search-button"),
   searchForm: document.querySelector("#search-form"),
@@ -592,6 +598,7 @@ function applyPageState(page) {
   setStatus(page.status, page.statusState);
   setLoadMoreVisibility();
   setSearchControls(true, page.statusState === "loading");
+  void updateResultsReviewCard();
 }
 
 async function restorePageState(target, generation) {
@@ -630,6 +637,9 @@ function resetTransientUiState() {
   elements.keyword.value = "";
   elements.resultList.replaceChildren();
   elements.resultsSection.hidden = true;
+  if (elements.resultsReviewCard) {
+    elements.resultsReviewCard.hidden = true;
+  }
   setLoadMoreVisibility();
   setStatus("");
   setSearchControls(false);
@@ -663,6 +673,32 @@ async function showSearchCount() {
   elements.emptyStateReviewPrompt.hidden = !shouldShowReviewPrompt;
   if (shouldShowReviewPrompt) {
     elements.emptyStateReviewButton.href = reviewUrl;
+  }
+}
+
+async function updateResultsReviewCard() {
+  if (!elements.resultsReviewCard) {
+    return;
+  }
+
+  const stored = await chrome.storage.local.get([
+    SEARCH_COUNT_STORAGE_KEY,
+    REVIEW_CARD_DISMISSED_AT_STORAGE_KEY,
+    REVIEW_PROMPT_CLICKED_STORAGE_KEY,
+  ]);
+  const reviewUrl = storeReviewUrl(BROWSER, chrome.runtime.id);
+  const shouldShow =
+    state.comments.length > 0 &&
+    shouldShowResultsReviewCard({
+      searchCount: stored[SEARCH_COUNT_STORAGE_KEY],
+      dismissedAtCount: stored[REVIEW_CARD_DISMISSED_AT_STORAGE_KEY],
+      reviewClicked: stored[REVIEW_PROMPT_CLICKED_STORAGE_KEY] === true,
+      reviewUrl,
+    });
+
+  elements.resultsReviewCard.hidden = !shouldShow;
+  if (shouldShow) {
+    elements.resultsReviewLink.href = reviewUrl;
   }
 }
 
@@ -727,10 +763,15 @@ function setupPageStateSync() {
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (
       areaName === "local" &&
-      (changes[SEARCH_COUNT_STORAGE_KEY] || changes[REVIEW_PROMPT_CLICKED_STORAGE_KEY]) &&
-      !state.target
+      (changes[SEARCH_COUNT_STORAGE_KEY] ||
+        changes[REVIEW_PROMPT_CLICKED_STORAGE_KEY] ||
+        changes[REVIEW_CARD_DISMISSED_AT_STORAGE_KEY])
     ) {
-      void showSearchCount();
+      if (state.target) {
+        void updateResultsReviewCard();
+      } else {
+        void showSearchCount();
+      }
       return;
     }
 
@@ -943,8 +984,30 @@ elements.loadMore.addEventListener("click", () => {
 
 elements.emptyStateReviewButton.addEventListener("click", () => {
   elements.emptyStateReviewPrompt.hidden = true;
+  if (elements.resultsReviewCard) {
+    elements.resultsReviewCard.hidden = true;
+  }
   void chrome.storage.local.set({ [REVIEW_PROMPT_CLICKED_STORAGE_KEY]: true });
 });
+
+if (elements.resultsReviewLink) {
+  elements.resultsReviewLink.addEventListener("click", () => {
+    elements.resultsReviewCard.hidden = true;
+    elements.emptyStateReviewPrompt.hidden = true;
+    void chrome.storage.local.set({ [REVIEW_PROMPT_CLICKED_STORAGE_KEY]: true });
+  });
+}
+
+if (elements.resultsReviewDismiss) {
+  elements.resultsReviewDismiss.addEventListener("click", async () => {
+    elements.resultsReviewCard.hidden = true;
+    const stored = await chrome.storage.local.get(SEARCH_COUNT_STORAGE_KEY);
+    const count = stored[SEARCH_COUNT_STORAGE_KEY];
+    if (Number.isSafeInteger(count) && count > 0) {
+      await chrome.storage.local.set({ [REVIEW_CARD_DISMISSED_AT_STORAGE_KEY]: count });
+    }
+  });
+}
 
 // Firefox has no sidePanel API; its sidebar must open synchronously in the click.
 function openFirefoxSidebarFromPopup() {

@@ -345,6 +345,7 @@ export function apiErrorMessage(error) {
 }
 
 export const FIREFOX_ADDON_SLUG = "comment-finder-for-youtube";
+export const REVIEW_PROMPT_SEARCH_INTERVAL = 3;
 
 /** Store review page for the browser this build targets, or null when unknown. */
 export function storeReviewUrl(browser, extensionId) {
@@ -358,4 +359,22 @@ export function storeReviewUrl(browser, extensionId) {
     return `https://microsoftedge.microsoft.com/addons/detail/${extensionId}`;
   }
   return `https://chromewebstore.google.com/detail/${extensionId}/reviews`;
+}
+
+/** Whether the sticky results review card should be shown for the current search count. */
+export function shouldShowResultsReviewCard({
+  searchCount,
+  dismissedAtCount = 0,
+  reviewClicked = false,
+  reviewUrl = null,
+}) {
+  if (reviewClicked || !reviewUrl) {
+    return false;
+  }
+  if (!Number.isSafeInteger(searchCount) || searchCount < REVIEW_PROMPT_SEARCH_INTERVAL) {
+    return false;
+  }
+  const dismissedAt =
+    Number.isSafeInteger(dismissedAtCount) && dismissedAtCount > 0 ? dismissedAtCount : 0;
+  return searchCount - dismissedAt >= REVIEW_PROMPT_SEARCH_INTERVAL;
 }

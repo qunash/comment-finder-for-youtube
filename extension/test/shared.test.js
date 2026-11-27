@@ -424,3 +424,27 @@ test("links the review prompt to the store the build ships in", async () => {
   expect(storeReviewUrl("firefox", "comment-finder@incredible.tools")).toContain("addons.mozilla.org");
   expect(storeReviewUrl("chrome", "not-an-id")).toBeNull();
 });
+
+test("shows the results review card every 3 searches until clicked", async () => {
+  const { shouldShowResultsReviewCard } = await import("../src/shared.js");
+  const reviewUrl = "https://chromewebstore.google.com/detail/ecidemeccmgcmgaadfdaoajoalnbpgkl/reviews";
+
+  expect(shouldShowResultsReviewCard({ searchCount: 0, reviewUrl })).toBe(false);
+  expect(shouldShowResultsReviewCard({ searchCount: 1, reviewUrl })).toBe(false);
+  expect(shouldShowResultsReviewCard({ searchCount: 2, reviewUrl })).toBe(false);
+  expect(shouldShowResultsReviewCard({ searchCount: 3, reviewUrl })).toBe(true);
+
+  // Dismissing at search 3 hides it for searches 3, 4, 5 and re-shows at search 6.
+  expect(shouldShowResultsReviewCard({ searchCount: 3, dismissedAtCount: 3, reviewUrl })).toBe(false);
+  expect(shouldShowResultsReviewCard({ searchCount: 4, dismissedAtCount: 3, reviewUrl })).toBe(false);
+  expect(shouldShowResultsReviewCard({ searchCount: 5, dismissedAtCount: 3, reviewUrl })).toBe(false);
+  expect(shouldShowResultsReviewCard({ searchCount: 6, dismissedAtCount: 3, reviewUrl })).toBe(true);
+
+  // Dismissing again at search 6 waits until search 9.
+  expect(shouldShowResultsReviewCard({ searchCount: 8, dismissedAtCount: 6, reviewUrl })).toBe(false);
+  expect(shouldShowResultsReviewCard({ searchCount: 9, dismissedAtCount: 6, reviewUrl })).toBe(true);
+
+  // Clicking the review link suppresses the card permanently; missing URL also hides it.
+  expect(shouldShowResultsReviewCard({ searchCount: 9, reviewClicked: true, reviewUrl })).toBe(false);
+  expect(shouldShowResultsReviewCard({ searchCount: 9, reviewUrl: null })).toBe(false);
+});
