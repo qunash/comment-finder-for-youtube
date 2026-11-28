@@ -11,12 +11,42 @@
       "custom_domain": true
     }
   ],
+  "vars": {
+    "ALLOWED_SITE_ORIGINS": "https://incredible.tools,https://incredible-tools-preview.anqu.workers.dev,http://localhost:4173,http://127.0.0.1:4173",
+    "DAILY_UNITS": "10000",
+    "EXTENSION_IP_UNITS": "2000",
+    "SITE_IP_UNITS": "400",
+    "SITE_SHARE": "0.9"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "QUOTA",
+        "class_name": "Quota",
+        "script_name": "comment-finder-quota"
+      }
+    ]
+  },
+  "r2_buckets": [
+    {
+      "binding": "SNAPSHOTS",
+      "bucket_name": "comment-finder-snapshots"
+    }
+  ],
   "ratelimits": [
     {
       "name": "SEARCH_RATE_LIMIT",
       "namespace_id": "1001",
       "simple": {
         "limit": 20,
+        "period": 60
+      }
+    },
+    {
+      "name": "LOAD_RATE_LIMIT",
+      "namespace_id": "1002",
+      "simple": {
+        "limit": 240,
         "period": 60
       }
     }

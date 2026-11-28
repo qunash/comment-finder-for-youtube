@@ -10,7 +10,9 @@
 YOUTUBE_API_KEY=replace_with_a_key_restricted_to_youtube_data_api_v3
 
 # Exact chrome-extension:// origin(s). Comma-separate to allow more than one
-# (for example production Chrome Web Store ID plus a local unpacked ID).
+# (for example production Chrome, Edge, Firefox gecko ID, plus a local unpacked ID).
+# Production Firefox sends `X-Extension-Id: comment-finder@incredible.tools`,
+# which maps to `chrome-extension://comment-finder@incredible.tools`.
 # 1. Build: EXTENSION_API_BASE_URL=http://127.0.0.1:8787 bun run build:extension
 # 2. Load `extension/dist` at chrome://extensions and copy its ID.
 # 3. Set ALLOWED_EXTENSION_ORIGIN to chrome-extension://YOUR_EXTENSION_ID
